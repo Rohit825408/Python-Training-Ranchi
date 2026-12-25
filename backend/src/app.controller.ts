@@ -1,10 +1,12 @@
-import { Controller, Get } from '@nestjs/common';
-import { ResponseDto } from './common/dto/response.dto';
+import { Controller, Get } from "@nestjs/common";
+import { Public } from "./common/decorators/public.decorator";
+import { ResponseDto } from "./common/dto/response.dto";
 
 @Controller()
 export class AppController {
-  @Get('health')
+  @Public()
+  @Get("health")
   healthCheck(): ResponseDto {
-    return { status: 'ok', message: 'API is healthy' };
+    return new ResponseDto("ok", "API is healthy");
   }
 }

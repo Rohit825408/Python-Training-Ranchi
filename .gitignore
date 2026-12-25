@@ -9,12 +9,16 @@ node_modules/
 /*.local
 
 # Prisma
-/database/prisma/**
-/database/prisma/migrations/*
+/backend/prisma/.env
+/backend/prisma/.env.*
 
 # Environment
-/.env*
+.env
+.env.*
+**/.env
+**/.env.*
 !.env.example
+!**/.env.example
 
 # IDE
 /.vscode/

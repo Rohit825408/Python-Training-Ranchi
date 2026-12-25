@@ -1,114 +1,154 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
-import { motion } from "framer-motion";
-import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
-
-interface AdminLoginForm {
-  email: string;
-  password: string;
-}
+import { useRouter } from "next/navigation";
+import { AdminAuthShell } from "@/components/admin/auth-shell";
+import { DEFAULT_ADMIN, getAdminSession, loginAdmin } from "@/lib/auth";
 
 export default function AdminLoginPage() {
-  const [form, setForm] = useState<AdminLoginForm>({
-    email: "",
-    password: "",
-  });
+  const router = useRouter();
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (getAdminSession()) {
+      router.replace("/admin/dashboard");
+    }
+  }, [router]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
     setError(null);
 
-    await new Promise((resolve) => setTimeout(resolve, 1500));
+    await new Promise((resolve) => setTimeout(resolve, 500));
+    const result = loginAdmin(email, password);
 
-    // Mock login - redirect to dashboard on success
-    setLoading(false);
-    // In real app: call auth API and set session
+    if (!result.ok) {
+      setError(result.error);
+      setLoading(false);
+      return;
+    }
+
+    router.push("/admin/dashboard");
   };
 
   return (
-    <main className="min-h-screen bg-background">
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-background via-muted-100 to-white p-4">
-        <div className="max-w-md w-full space-y-8">
-          <div>
-            <motion.h1
-              className="text-3xl font-bold text-gray-900"
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5 }}
-            >
-              Admin Login
-            </motion.h1>
-
-            <p className="text-muted-foreground mb-8">
-              Sign in to access the admin dashboard
-            </p>
-
-            <form onSubmit={handleSubmit} className="space-y-6">
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Email address
-                </label>
-                <Input
-                  type="email"
-                  placeholder="Enter your email"
-                  value={form.email}
-                  onChange={(e) =>
-                    setForm({ ...form, email: e.target.value })
-                  }
-                  required
-                  disabled={loading}
-                />
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Password
-                </label>
-                <Input
-                  type="password"
-                  placeholder="Enter your password"
-                  value={form.password}
-                  onChange={(e) =>
-                    setForm({ ...form, password: e.target.value })
-                  }
-                  required
-                  disabled={loading}
-                />
-              </div>
-
-              <Button
-                type="submit"
-                disabled={loading}
-                className="w-full"
-              >
-                {loading ? "Signing in..." : "Sign In"}
-              </Button>
-            </form>
-
-            {error && (
-              <p className="text-red-600 text-sm mb-4">{error}</p>
-            )}
-
-            <div className="text-center">
-              <p className="text-sm text-gray-500">
-                Don't have an account?{" "}
-                <Link
-                  href="/"
-                  className="font-medium text-primary hover:text-primary/90 transition-colors"
-                >
-                  Go to homepage
-                </Link>
-              </p>
-            </div>
+    <AdminAuthShell
+      eyebrow="Admin access"
+      title={
+        <>
+          Welcome <span className="text-[#2d81ff]">back.</span>
+        </>
+      }
+      description="Sign in to manage courses, articles, enquiries and contact submissions."
+    >
+      <form onSubmit={handleSubmit} className="space-y-5">
+        {error && (
+          <div className="border border-red-500/30 bg-red-50 px-4 py-3 text-sm text-red-700">
+            {error}
           </div>
+        )}
+
+        <label className="block">
+          <span className="hud-label text-[#101014]/50">Email address</span>
+          <input
+            type="email"
+            name="email"
+            autoComplete="email"
+            placeholder="admin@pythontrainingranchi.com"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            required
+            disabled={loading}
+            className="mt-2 h-12 w-full border border-[#101014]/20 bg-[#f2f1ee] px-3 text-sm text-[#101014] outline-none transition-colors placeholder:text-[#101014]/30 focus:border-[#101014] disabled:opacity-60"
+          />
+        </label>
+
+        <label className="block">
+          <span className="hud-label text-[#101014]/50">Password</span>
+          <div className="relative mt-2">
+            <input
+              type={showPassword ? "text" : "password"}
+              name="password"
+              autoComplete="current-password"
+              placeholder="Enter your password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              required
+              disabled={loading}
+              className="h-12 w-full border border-[#101014]/20 bg-[#f2f1ee] px-3 pr-16 text-sm text-[#101014] outline-none transition-colors placeholder:text-[#101014]/30 focus:border-[#101014] disabled:opacity-60"
+            />
+            <button
+              type="button"
+              onClick={() => setShowPassword((value) => !value)}
+              className="hud-label absolute right-3 top-1/2 -translate-y-1/2 text-[#101014]/45 transition-colors hover:text-[#101014]"
+            >
+              {showPassword ? "Hide" : "Show"}
+            </button>
+          </div>
+        </label>
+
+        <div className="flex items-center justify-between gap-4">
+          <label className="flex items-center gap-2 text-sm text-[#101014]/60">
+            <input
+              type="checkbox"
+              className="h-4 w-4 accent-[#101014]"
+              defaultChecked
+            />
+            Remember me
+          </label>
+          <span className="hud-label text-[#101014]/35">Session based</span>
         </div>
+
+        <button
+          type="submit"
+          disabled={loading}
+          className="inline-flex h-12 w-full items-center justify-center gap-2 bg-[#101014] px-6 font-mono text-[11px] font-bold uppercase tracking-[0.12em] text-[#f2f1ee] transition-opacity hover:opacity-80 disabled:cursor-not-allowed disabled:opacity-60"
+        >
+          {loading ? "Signing in..." : "Sign In"}
+          {!loading && (
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M5 12h14" />
+              <path d="m12 5 7 7-7 7" />
+            </svg>
+          )}
+        </button>
+      </form>
+
+      <div className="mt-6 border border-[#101014]/15 bg-[#f2f1ee] p-4">
+        <div className="flex items-center justify-between gap-3">
+          <p className="hud-label text-[#101014]/45">Demo credentials</p>
+          <button
+            type="button"
+            onClick={() => {
+              setEmail(DEFAULT_ADMIN.email);
+              setPassword(DEFAULT_ADMIN.password);
+              setError(null);
+            }}
+            className="hud-label text-[#2d81ff] transition-opacity hover:opacity-75"
+          >
+            Auto-fill
+          </button>
+        </div>
+        <p className="mt-2 font-mono text-xs text-[#101014]/60">
+          {DEFAULT_ADMIN.email} / {DEFAULT_ADMIN.password}
+        </p>
       </div>
-    </main>
+
+      <p className="mt-6 text-center text-sm text-[#101014]/55">
+        New admin?{" "}
+        <Link
+          href="/admin/register"
+          className="font-semibold text-[#101014] underline decoration-[#101014]/25 underline-offset-4 transition-colors hover:decoration-[#101014]"
+        >
+          Create an account
+        </Link>
+      </p>
+    </AdminAuthShell>
   );
 }

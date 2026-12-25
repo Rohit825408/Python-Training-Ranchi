@@ -11,15 +11,17 @@ var __metadata = (this && this.__metadata) || function (k, v) {
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.AppController = void 0;
 const common_1 = require("@nestjs/common");
+const public_decorator_1 = require("./common/decorators/public.decorator");
 const response_dto_1 = require("./common/dto/response.dto");
 let AppController = class AppController {
     healthCheck() {
-        return { status: 'ok', message: 'API is healthy' };
+        return new response_dto_1.ResponseDto("ok", "API is healthy");
     }
 };
 exports.AppController = AppController;
 __decorate([
-    (0, common_1.Get)('health'),
+    (0, public_decorator_1.Public)(),
+    (0, common_1.Get)("health"),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", []),
     __metadata("design:returntype", response_dto_1.ResponseDto)
