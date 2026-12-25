@@ -1,0 +1,21 @@
+# Dependencies
+node_modules/
+/pnpm-lock.yaml
+/yarn.lock
+/.package-lock.json
+
+# Production
+/dist/
+/*.local
+
+# Prisma
+/database/prisma/**
+/database/prisma/migrations/*
+
+# Environment
+/.env*
+!.env.example
+
+# IDE
+/.vscode/
+/.next/
